@@ -1,0 +1,15 @@
+const glow = document.querySelector('.cursor-glow');
+const progress = document.querySelector('.scroll-progress');
+const menuButton = document.querySelector('.menu-toggle');
+const menu = document.querySelector('#site-menu');
+window.addEventListener('pointermove', (event) => { if (glow) { glow.style.left = `${event.clientX}px`; glow.style.top = `${event.clientY}px`; } });
+window.addEventListener('scroll', () => { const max = document.documentElement.scrollHeight - window.innerHeight; if (progress) progress.style.width = `${max ? (window.scrollY / max) * 100 : 0}%`; }, { passive: true });
+const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('visible'); }), { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
+const sections = [...document.querySelectorAll('main section[id]')];
+const navLinks = [...document.querySelectorAll('#site-menu a')];
+const sectionObserver = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) navLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`)); }), { rootMargin: '-35% 0px -55% 0px' });
+sections.forEach((section) => sectionObserver.observe(section));
+menuButton?.addEventListener('click', () => { const open = menu.classList.toggle('open'); menuButton.setAttribute('aria-expanded', String(open)); });
+navLinks.forEach((link) => link.addEventListener('click', () => { menu.classList.remove('open'); menuButton?.setAttribute('aria-expanded', 'false'); }));
+document.querySelector('#year').textContent = new Date().getFullYear();
